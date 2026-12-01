@@ -3,13 +3,14 @@ import { adresseLinje, firma } from '@/data/firma'
 import { finnMaskin } from '@/data/maskiner'
 import { formaterPeriode } from '@/lib/dato'
 import { formaterMobil, kroner, kronerFraOre } from '@/lib/format'
+import type { Fakturagrunnlag } from '@/lib/faktura'
 import type { Beregning } from '@/lib/pris'
-import type { Betalingsdata, Foresporselsdata } from '@/lib/validering'
+import type { Betalingsdata, Fakturadata, Foresporselsdata } from '@/lib/validering'
 
 // E-postene er ren tekst. Det leses godt i alle e-postprogrammer, og det
 // kunden har skrevet kan aldri bli tolket som HTML.
 
-type Kunde = Betalingsdata['kunde'] | Foresporselsdata['kunde']
+type Kunde = Betalingsdata['kunde'] | Fakturadata['kunde'] | Foresporselsdata['kunde']
 type Levering = Betalingsdata['levering'] | Foresporselsdata['levering']
 
 const STREK = '────────────────────────────────────────'
@@ -132,6 +133,101 @@ export function bestillingTilFirma(
       : '',
   ].join('\n')
   return { emne: `${testmerke}Ny bestilling ${referanse}`, tekst }
+}
+
+function fakturablokk(g: Fakturagrunnlag): string {
+  const referanse = g.referanseFraKunde
+    ? g.kjopersReferanse
+    : `${g.kjopersReferanse} (kontaktperson, kunden oppga ingen referanse)`
+  const linjer = [
+    `  Mottaker:    ${g.kjoper.navn}`,
+    `  Org.nr.:     ${g.kjoper.orgnr}`,
+    `  Peppol-ID:   ${g.kjoper.peppolId}`,
+    `  Deres ref.:  ${referanse}`,
+    `  Vår ref.:    ${g.ordrereferanse}`,
+    '',
+    '  Linjer eks. mva:',
+    ...g.linjer.map(
+      (l) => `    ${l.antall} × ${l.beskrivelse}`.padEnd(46, ' ') + kronerFraOre(l.sumEksOre).padStart(12, ' '),
+    ),
+    `  ${STREK.slice(0, 56)}`,
+    '  Sum eks. mva'.padEnd(46, ' ') + kronerFraOre(g.totalEksOre).padStart(12, ' '),
+    '  Mva 25 %'.padEnd(46, ' ') + kronerFraOre(g.mvaOre).padStart(12, ' '),
+    '  Totalt inkl. mva'.padEnd(46, ' ') + kronerFraOre(g.totalInklOre).padStart(12, ' '),
+  ]
+  return linjer.join('\n')
+}
+
+/**
+ * Bestilling med faktura. Uten database og regnskapskobling er denne
+ * e-posten det eneste stedet bestillingen finnes, så den har alt som
+ * trengs for å utstede EHF-fakturaen.
+ */
+export function fakturabestillingTilFirma(
+  referanse: string,
+  d: Fakturadata,
+  b: Beregning,
+  g: Fakturagrunnlag,
+): { emne: string; tekst: string } {
+  const tekst = [
+    `Ny bestilling ${referanse}: faktura (EHF)`,
+    STREK,
+    kundeblokk(d.kunde),
+    '',
+    `Periode:  ${periodetekst(d.fra, d.til, b.dogn)}`,
+    `Levering: ${leveringstekst(d.levering)}`,
+    '',
+    'Utstyr (inkl. mva, slik kunden så det):',
+    utstyrsblokk(b),
+    '',
+    STREK,
+    'Fakturagrunnlag for EHF:',
+    fakturablokk(g),
+    '',
+    STREK,
+    'Kunden har ikke betalt noe. Slik gjør du:',
+    '1. Bekreft leien til kunden, eller gi beskjed hvis dere ikke kan levere.',
+    '2. Lag fakturaen i regnskapssystemet og send den som EHF til org.nr.',
+    `   ${g.kjoper.orgnr}. Kan bedriften ikke ta imot EHF, send den på e-post`,
+    `   til ${g.kjoper.epost}.`,
+    '3. Betalingsfrist og eventuelle gebyrer følger leievilkårene.',
+  ].join('\n')
+  return { emne: `Ny bestilling ${referanse} (faktura)`, tekst }
+}
+
+export function fakturabestillingKvittering(
+  referanse: string,
+  d: Fakturadata,
+  b: Beregning,
+  nettsted: string,
+): { emne: string; tekst: string } {
+  const tekst = [
+    `Hei ${d.kunde.navn.split(' ')[0]},`,
+    '',
+    `takk for bestillingen. Vi bekrefter leien så snart vi har sjekket at utstyret er klart.`,
+    `Når leien er bekreftet, sender vi faktura som EHF til ${d.kunde.firma}, org.nr. ${d.kunde.orgnr}.`,
+    'Dere betaler ingenting nå.',
+    '',
+    `Referanse: ${referanse}`,
+    ...(d.fakturareferanse ? [`Deres ref.: ${d.fakturareferanse}`] : []),
+    `Periode:   ${periodetekst(d.fra, d.til, b.dogn)}`,
+    `Levering:  ${leveringstekst(d.levering)}`,
+    '',
+    utstyrsblokk(b),
+    '  Sum eks. mva'.padEnd(46, ' ') + kronerFraOre(b.totalEksOre).padStart(12, ' '),
+    '',
+    'Åpningstider:',
+    ...firma.apningstider.map((a) => `  ${a.dager}: ${a.tid}`),
+    '',
+    'Leievilkår og fakturavilkår:',
+    `${nettsted}/vilkar`,
+    '',
+    'Vennlig hilsen',
+    firma.navn,
+    `Tlf. ${firma.telefonVisning} · ${firma.epost}`,
+    `${firma.juridiskNavn} · Org.nr. ${firma.orgnr}`,
+  ].join('\n')
+  return { emne: `Bestillingen din hos ${firma.navn} (${referanse})`, tekst }
 }
 
 export function bestillingKvittering(

@@ -98,7 +98,13 @@ export function Kundeopplysninger({
           feil={feil['kunde.epost']}
           autoComplete="email"
           valgfri={vei === 'foresporsel'}
-          hjelp={vei === 'betaling' ? 'Kvitteringen og bekreftelsen sendes hit.' : undefined}
+          hjelp={
+            vei === 'betaling'
+              ? 'Kvitteringen og bekreftelsen sendes hit.'
+              : vei === 'faktura'
+                ? 'Bekreftelsen sendes hit. Fakturaen sendes som EHF.'
+                : undefined
+          }
           maks={200}
           className={styles.helBredde}
         />

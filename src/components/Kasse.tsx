@@ -10,6 +10,7 @@ import { leieliste, useErKlient, useLeieliste } from '@/lib/leieliste'
 import { beregnBestilling, eksMvaOre } from '@/lib/pris'
 import { starterForAngrefrist } from '@/lib/regler'
 import { Betalingsvalg, Oversikt, Totalboks } from './kasse/Bekreftelse'
+import { FakturaBestilt } from './kasse/FakturaBestilt'
 import { ForesporselSendt } from './kasse/ForesporselSendt'
 import { Fremdrift } from './kasse/Fremdrift'
 import { Kundeopplysninger } from './kasse/Kundeopplysninger'
@@ -21,11 +22,13 @@ import {
   feltrekkefolge,
   forsteUferdige,
   harFeil,
+  kanBrukeFaktura,
   lesSteg,
   sjekk,
   stegForFelt,
   stegliste,
   stegnr,
+  velgVei,
   type Adresse,
   type Feil,
   type Kunde,
@@ -46,6 +49,11 @@ type Props = { vipps: Modus; kort: Modus }
 
 /** Steget som vises, steget adressen ba om, og det lengste kunden har kommet. */
 type Visning = { onsket: StegId; vist: StegId; lengst: number }
+
+/** Det som vises når forespørselen eller fakturabestillingen er tatt imot. */
+type Sendt =
+  | { slag: 'foresporsel'; referanse: string; test: boolean; telefon: string }
+  | { slag: 'faktura'; referanse: string; test: boolean; firmanavn: string; orgnr: string; epost: string }
 
 const MANGLER = 'Noen felt mangler eller er feil. De er merket under.'
 
@@ -74,13 +82,14 @@ export function Kasse({ vipps, kort }: Props) {
   const [adresse, settAdresse] = useState<Adresse>({ adresse: '', postnr: '', sted: '' })
   const [kunde, settKunde] = useState<Kunde>({ navn: '', telefon: '', epost: '', firma: '', orgnr: '' })
   const [melding, settMelding] = useState('')
+  const [fakturareferanse, settFakturareferanse] = useState('')
   const [godtar, settGodtar] = useState(false)
   const [angreAnmodning, settAngreAnmodning] = useState(false)
   const [nettside, settNettside] = useState('')
   const [feil, settFeil] = useState<Feil>({})
   const [toppfeil, settToppfeil] = useState<{ steg: StegId; tekst: string } | null>(null)
-  const [sender, settSender] = useState<false | 'vipps' | 'kort' | 'foresporsel'>(false)
-  const [sendt, settSendt] = useState<{ referanse: string; test: boolean; telefon: string } | null>(null)
+  const [sender, settSender] = useState<false | 'vipps' | 'kort' | 'faktura' | 'foresporsel'>(false)
+  const [sendt, settSendt] = useState<Sendt | null>(null)
   const [visning, settVisning] = useState<Visning | null>(null)
   const start = useRef(0)
   const kasseRef = useRef<HTMLFormElement>(null)
@@ -127,14 +136,15 @@ export function Kasse({ vipps, kort }: Props) {
   const maaLeveres = rader.filter((r) => r.maskin.kreverLevering)
   const betalingApen = vipps !== 'av' || kort !== 'av'
   const kanBetale = etterAvtale.length === 0 && betalingApen && rader.length > 0
-  const valgtVei: Vei = kanBetale ? vei : 'foresporsel'
+  const kanFaktura = kanBrukeFaktura(liste.kundetype, rader)
+  const valgtVei: Vei = velgVei(vei, kanBetale, kanFaktura)
   const valgtLevering: Levering = maaLeveres.length > 0 ? 'levering' : levering
   const bedrift = liste.kundetype === 'bedrift'
   const angreKreves = !bedrift && valgtVei === 'betaling' && !!liste.fra && starterForAngrefrist(liste.fra)
   const testmodus = (vipps === 'test' || kort === 'test') && valgtVei === 'betaling'
   // Kan det bare bli en forespørsel, står meldingen sammen med
   // opplysningene. Ellers dukker den opp når kunden velger forespørsel.
-  const meldingPaa: StegId = kanBetale ? 'bekreft' : 'opplysninger'
+  const meldingPaa: StegId = kanBetale || kanFaktura ? 'bekreft' : 'opplysninger'
 
   const beregning =
     liste.fra && liste.til && rader.length > 0
@@ -152,7 +162,18 @@ export function Kasse({ vipps, kort }: Props) {
 
   const visPris = (kr: number) => kroner(bedrift ? eksMvaOre(kr) / 100 : kr)
 
-  const alleFeil = sjekk(valgtVei, liste, kunde, valgtLevering, adresse, godtar, angreKreves, angreAnmodning, melding)
+  const alleFeil = sjekk(
+    valgtVei,
+    liste,
+    kunde,
+    valgtLevering,
+    adresse,
+    godtar,
+    angreKreves,
+    angreAnmodning,
+    melding,
+    fakturareferanse,
+  )
 
   // Etter en avbrutt betaling skal kunden tilbake til bekreftelsen.
   const avbrutt = sok.get('avbrutt') === '1'
@@ -254,9 +275,21 @@ export function Kasse({ vipps, kort }: Props) {
     if (sender) return
     const knapp = (e.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null
     const metode = knapp?.value === 'vipps' || knapp?.value === 'kort' ? knapp.value : null
-    const nyVei: Vei = metode ? 'betaling' : 'foresporsel'
+    const faktura = knapp?.value === 'faktura' && kanFaktura
+    const nyVei: Vei = metode ? 'betaling' : faktura ? 'faktura' : 'foresporsel'
 
-    const lokale = sjekk(nyVei, liste, kunde, valgtLevering, adresse, godtar, angreKreves, angreAnmodning, melding)
+    const lokale = sjekk(
+      nyVei,
+      liste,
+      kunde,
+      valgtLevering,
+      adresse,
+      godtar,
+      angreKreves,
+      angreAnmodning,
+      melding,
+      fakturareferanse,
+    )
     if (harFeil(lokale)) {
       visFeil(lokale, MANGLER)
       return
@@ -264,7 +297,7 @@ export function Kasse({ vipps, kort }: Props) {
 
     settFeil({})
     settToppfeil(null)
-    settSender(metode ?? 'foresporsel')
+    settSender(metode ?? (faktura ? 'faktura' : 'foresporsel'))
 
     const kundeData = {
       type: liste.kundetype,
@@ -304,6 +337,42 @@ export function Kasse({ vipps, kort }: Props) {
         return
       }
 
+      if (faktura) {
+        // Bare valgene sendes. Serveren regner prisen selv.
+        const svar = await fetch('/api/betaling/faktura', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            ...felles,
+            linjer: liste.linjer,
+            fra: liste.fra,
+            til: liste.til,
+            levering: leveringData,
+            kunde: kundeData,
+            metode: 'faktura',
+            godtarVilkar: godtar,
+            fakturareferanse,
+          }),
+        })
+        const data = (await svar.json()) as { referanse?: string; test?: boolean; feil?: string; felt?: Feil }
+        settSender(false)
+        if (!svar.ok || !data.referanse) {
+          visFeil(data.felt ?? {}, data.feil ?? 'Noe gikk galt. Prøv igjen.')
+          return
+        }
+        settSendt({
+          slag: 'faktura',
+          referanse: data.referanse,
+          test: !!data.test,
+          firmanavn: kunde.firma.trim(),
+          orgnr: kunde.orgnr.trim(),
+          epost: kunde.epost.trim(),
+        })
+        leieliste.tom()
+        window.scrollTo({ top: 0, behavior: 'smooth' })
+        return
+      }
+
       const svar = await fetch('/api/foresporsel', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -322,7 +391,7 @@ export function Kasse({ vipps, kort }: Props) {
         visFeil(data.felt ?? {}, data.feil ?? 'Noe gikk galt. Prøv igjen.')
         return
       }
-      settSendt({ referanse: data.referanse, test: !!data.test, telefon: kunde.telefon })
+      settSendt({ slag: 'foresporsel', referanse: data.referanse, test: !!data.test, telefon: kunde.telefon })
       leieliste.tom()
       window.scrollTo({ top: 0, behavior: 'smooth' })
     } catch {
@@ -331,6 +400,7 @@ export function Kasse({ vipps, kort }: Props) {
     }
   }
 
+  if (sendt?.slag === 'faktura') return <FakturaBestilt {...sendt} />
   if (sendt) return <ForesporselSendt {...sendt} />
 
   // Listen ligger i nettleseren. Før den er lest, vises ingenting som kan
@@ -402,7 +472,8 @@ export function Kasse({ vipps, kort }: Props) {
             </h2>
             {vist === 'bekreft' && (
               <p className="dempet">
-                Sjekk at alt stemmer før du {valgtVei === 'betaling' ? 'betaler' : 'sender'}.
+                Sjekk at alt stemmer før du{' '}
+                {valgtVei === 'betaling' ? 'betaler' : valgtVei === 'faktura' ? 'bestiller' : 'sender'}.
               </p>
             )}
           </div>
@@ -479,6 +550,10 @@ export function Kasse({ vipps, kort }: Props) {
                 vei={valgtVei}
                 settVei={settVei}
                 kanBetale={kanBetale}
+                visFaktura={bedrift}
+                kanFaktura={kanFaktura}
+                fakturareferanse={fakturareferanse}
+                settFakturareferanse={settFakturareferanse}
                 etterAvtale={etterAvtale}
                 betalingApen={betalingApen}
                 visMelding={meldingPaa === 'bekreft'}
@@ -532,6 +607,11 @@ export function Kasse({ vipps, kort }: Props) {
                     <Pil />
                   </button>
                 </>
+              ) : valgtVei === 'faktura' ? (
+                <button type="submit" value="faktura" className="knapp" disabled={!!sender}>
+                  {sender === 'faktura' ? 'Sender bestillingen …' : 'Bestill med faktura'}
+                  <Pil />
+                </button>
               ) : (
                 <button type="submit" value="foresporsel" className="knapp" disabled={!!sender}>
                   {sender === 'foresporsel' ? 'Sender …' : 'Send forespørsel'}

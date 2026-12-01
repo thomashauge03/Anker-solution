@@ -24,6 +24,15 @@
   padding-top: 3px;
 }
 
+/* Tekst eieren må fylle inn før vilkårene tas i bruk. Skal synes godt. */
+.plassholder {
+  padding: 0 4px;
+  border: 1px dashed var(--feil);
+  background: transparent;
+  color: var(--feil);
+  font-weight: 600;
+}
+
 .linje {
   min-height: 24px;
   border-bottom: 1px dotted var(--svart);

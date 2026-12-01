@@ -7,7 +7,8 @@ import { antallDogn, formaterLangDato } from '@/lib/dato'
 import { flertall, formaterMobil, kronerFraOre } from '@/lib/format'
 import type { Beregning } from '@/lib/pris'
 import { normaliserTelefon } from '@/lib/regler'
-import { Tekstomraade } from '../Skjemafelt'
+import { FAKTURAREFERANSE_MAKS } from '@/lib/regler'
+import { Tekstfelt, Tekstomraade } from '../Skjemafelt'
 import type { Adresse, Feil, Kunde, Levering, Rad, StegId, Vei } from './steg'
 import styles from '../Kasse.module.css'
 
@@ -132,6 +133,10 @@ export function Betalingsvalg({
   vei,
   settVei,
   kanBetale,
+  visFaktura,
+  kanFaktura,
+  fakturareferanse,
+  settFakturareferanse,
   etterAvtale,
   betalingApen,
   visMelding,
@@ -147,6 +152,11 @@ export function Betalingsvalg({
   vei: Vei
   settVei: (v: Vei) => void
   kanBetale: boolean
+  /** Faktura vises bare for bedrifter. */
+  visFaktura: boolean
+  kanFaktura: boolean
+  fakturareferanse: string
+  settFakturareferanse: (verdi: string) => void
   /** Utstyr som bare leies ut etter avtale. */
   etterAvtale: Rad[]
   betalingApen: boolean
@@ -164,7 +174,9 @@ export function Betalingsvalg({
   return (
     <div className={styles.betaling}>
       <fieldset className={styles.valgkort}>
-        <legend className={styles.delTittel}>Betal nå eller send forespørsel</legend>
+        <legend className={styles.delTittel}>
+          {visFaktura ? 'Velg betaling eller send forespørsel' : 'Betal nå eller send forespørsel'}
+        </legend>
         <label className={styles.valg} data-av={!kanBetale || undefined}>
           <input
             type="radio"
@@ -179,6 +191,26 @@ export function Betalingsvalg({
             <span>Med Vipps eller kort. Beløpet reserveres, og trekkes først når vi har bekreftet leien.</span>
           </span>
         </label>
+        {visFaktura && (
+          <label className={styles.valg} data-av={!kanFaktura || undefined}>
+            <input
+              id="kasse-vei-faktura"
+              type="radio"
+              name="vei"
+              value="faktura"
+              checked={vei === 'faktura'}
+              onChange={() => settVei('faktura')}
+              disabled={!kanFaktura}
+            />
+            <span className={styles.valgTekst}>
+              <strong>Faktura (EHF)</strong>
+              <span>
+                Ingenting betales nå. Når vi har bekreftet leien, sender vi faktura som EHF til
+                organisasjonsnummeret.
+              </span>
+            </span>
+          </label>
+        )}
         <label className={styles.valg}>
           <input
             type="radio"
@@ -216,6 +248,18 @@ export function Betalingsvalg({
         )
       ) : (
         <div className={styles.samtykker}>
+          {vei === 'faktura' && (
+            <Tekstfelt
+              id="kasse-fakturareferanse"
+              etikett="Fakturareferanse eller bestillingsnummer"
+              verdi={fakturareferanse}
+              endre={settFakturareferanse}
+              feil={feil.fakturareferanse}
+              valgfri
+              hjelp="Står på fakturaen, så den kommer til riktig person hos dere. Uten referanse bruker vi navnet på kontaktpersonen."
+              maks={FAKTURAREFERANSE_MAKS}
+            />
+          )}
           <label className="avkrysning">
             <input
               id="kasse-vilkar"
@@ -291,7 +335,7 @@ export function Totalboks({
         <>
           <dl className={styles.totalboksSum}>
             <div>
-              <dt>{vei === 'betaling' ? 'Å betale' : 'Veiledende pris'}</dt>
+              <dt>{vei === 'betaling' ? 'Å betale' : vei === 'faktura' ? 'Til faktura' : 'Veiledende pris'}</dt>
               <dd>{kronerFraOre(beregning.totalInklOre)}</dd>
             </div>
           </dl>
@@ -305,7 +349,9 @@ export function Totalboks({
       <p className={styles.handlingTekst}>
         {vei === 'betaling'
           ? 'Beløpet reserveres nå og trekkes når vi har bekreftet leien. Kan vi ikke levere, frigjøres hele beløpet.'
-          : 'Forespørselen er ikke bindende. Du betaler ingenting nå.'}
+          : vei === 'faktura'
+            ? 'Bestillingen er bindende når vi har bekreftet leien. Da sender vi faktura som EHF. Ingenting betales nå.'
+            : 'Forespørselen er ikke bindende. Du betaler ingenting nå.'}
       </p>
       {testmodus && (
         <p className={styles.test}>

@@ -4,9 +4,17 @@
 
 import type { Maskin } from '../../data/maskiner.ts'
 import type { Leielinje, Leieliste } from '../../lib/leieliste.ts'
-import { erGyldigOrgnr, erGyldigTelefon, normaliserTelefon, serUtSomEpost } from '../../lib/regler.ts'
+import {
+  erGyldigOrgnr,
+  erGyldigTelefon,
+  FAKTURAREFERANSE_MAKS,
+  kanFaktureres,
+  normaliserTelefon,
+  serUtSomEpost,
+} from '../../lib/regler.ts'
 
-export type Vei = 'betaling' | 'foresporsel'
+/** Betaling er Vipps eller kort. Faktura (EHF) er bare for bedrifter. */
+export type Vei = 'betaling' | 'faktura' | 'foresporsel'
 export type Levering = 'henting' | 'levering'
 export type Feil = Record<string, string>
 export type Kunde = { navn: string; telefon: string; epost: string; firma: string; orgnr: string }
@@ -34,6 +42,22 @@ export function stegnr(id: StegId): number {
   return stegliste.findIndex((s) => s.id === id)
 }
 
+/**
+ * Veien som faktisk gjelder. Kunden kan ha valgt noe som ikke lenger går,
+ * f.eks. faktura før de byttet til privat. Da gjelder betaling hvis den er
+ * åpen, ellers forespørsel.
+ */
+export function velgVei(onsket: Vei, kanBetale: boolean, kanFaktura: boolean): Vei {
+  if (onsket === 'foresporsel') return 'foresporsel'
+  if (onsket === 'faktura' && kanFaktura) return 'faktura'
+  return kanBetale ? 'betaling' : 'foresporsel'
+}
+
+/** Kan bestillingen sendes med faktura? Bare bedrifter, og ikke utstyr etter avtale. */
+export function kanBrukeFaktura(kundetype: string, rader: Rad[]): boolean {
+  return kanFaktureres(kundetype) && rader.length > 0 && rader.every((r) => !r.maskin.kunForesporsel)
+}
+
 /** Rask sjekk i nettleseren. Serveren sjekker alt på nytt. */
 export function sjekk(
   vei: Vei,
@@ -45,9 +69,11 @@ export function sjekk(
   angreKreves: boolean,
   angreAnmodning: boolean,
   melding: string,
+  fakturareferanse = '',
 ): Feil {
   const f: Feil = {}
-  if (vei === 'betaling' || liste.fra || liste.til) {
+  const bindende = vei === 'betaling' || vei === 'faktura'
+  if (bindende || liste.fra || liste.til) {
     if (!liste.fra) f.fra = 'Velg dato for henting.'
     if (!liste.til) f.til = 'Velg dato for retur.'
   }
@@ -58,15 +84,21 @@ export function sjekk(
   }
   if (kunde.navn.trim().length < 2) f['kunde.navn'] = 'Skriv fullt navn.'
   if (!erGyldigTelefon(normaliserTelefon(kunde.telefon))) f['kunde.telefon'] = 'Skriv et norsk telefonnummer med åtte siffer.'
-  if (vei === 'betaling' && !serUtSomEpost(kunde.epost)) f['kunde.epost'] = 'Skriv e-postadressen kvitteringen skal til.'
+  if (bindende && !serUtSomEpost(kunde.epost)) f['kunde.epost'] = 'Skriv e-postadressen kvitteringen skal til.'
   if (vei === 'foresporsel' && kunde.epost.trim() && !serUtSomEpost(kunde.epost)) f['kunde.epost'] = 'Skriv en gyldig e-postadresse.'
   if (liste.kundetype === 'bedrift') {
     if (kunde.firma.trim().length < 2) f['kunde.firma'] = 'Skriv firmanavnet.'
     if (!erGyldigOrgnr(kunde.orgnr)) f['kunde.orgnr'] = 'Org.nr. har ni siffer. Sjekk at det er riktig.'
   }
-  if (vei === 'betaling') {
-    if (!godtar) f.godtarVilkar = 'Du må godta leievilkårene.'
-    if (angreKreves && !angreAnmodning) f.startForAngrefrist = 'Kryss av for at leien kan starte før angrefristen er ute.'
+  if (bindende && !godtar) f.godtarVilkar = 'Du må godta leievilkårene.'
+  if (vei === 'betaling' && angreKreves && !angreAnmodning) {
+    f.startForAngrefrist = 'Kryss av for at leien kan starte før angrefristen er ute.'
+  }
+  if (vei === 'faktura') {
+    if (!kanFaktureres(liste.kundetype)) f.metode = 'Faktura er bare for bedrifter. Velg Vipps eller kort.'
+    if (fakturareferanse.trim().length > FAKTURAREFERANSE_MAKS) {
+      f.fakturareferanse = `Høyst ${FAKTURAREFERANSE_MAKS} tegn.`
+    }
   }
   if (vei === 'foresporsel' && liste.linjer.length === 0 && melding.trim().length < 10) {
     f.melding = 'Fortell kort hva du trenger.'
@@ -88,11 +120,15 @@ export const feltrekkefolge = [
   'kunde.firma',
   'kunde.orgnr',
   'melding',
+  'metode',
+  'fakturareferanse',
   'godtarVilkar',
   'startForAngrefrist',
 ]
 
 export const feltId: Record<string, string> = {
+  metode: 'kasse-vei-faktura',
+  fakturareferanse: 'kasse-fakturareferanse',
   'levering.adresse': 'kasse-adresse',
   'levering.postnr': 'kasse-postnr',
   'levering.sted': 'kasse-sted',
@@ -119,6 +155,8 @@ const feltSteg: Record<string, StegId> = {
   'kunde.epost': 'opplysninger',
   'kunde.firma': 'opplysninger',
   'kunde.orgnr': 'opplysninger',
+  metode: 'bekreft',
+  fakturareferanse: 'bekreft',
   godtarVilkar: 'bekreft',
   startForAngrefrist: 'bekreft',
 }

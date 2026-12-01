@@ -9,6 +9,14 @@ export const metadata: Metadata = {
   description: 'Vilkår for leie av maskiner og utstyr fra Anker Solutions, med angrerett og angreskjema.',
 }
 
+/**
+ * Fakturavilkår som {firma.navn} selv må bestemme. Står synlig på siden til
+ * de er fylt inn, så ingen tror de er avgjort.
+ */
+function Plassholder({ children }: { children: string }) {
+  return <mark className={styles.plassholder}>[Fylles inn: {children}]</mark>
+}
+
 const avsnitt: Avsnitt[] = [
   {
     id: 'avtalen',
@@ -37,6 +45,12 @@ const avsnitt: Avsnitt[] = [
           reserveres. Leieavtalen er inngått når vi har bekreftet bestillingen på e-post. Kan vi ikke levere, gir vi
           beskjed, og hele reservasjonen frigjøres.
         </p>
+        <h3>Bestilling med faktura (bedrifter)</h3>
+        <p>
+          Leier du for en bedrift, kan du velge faktura i stedet for å betale på nett. Når du trykker «Bestill med
+          faktura», sender du en bindende bestilling på vegne av bedriften. Leieavtalen er inngått når vi har bekreftet
+          bestillingen på e-post. Se <a href="#faktura">Faktura for bedrifter</a>.
+        </p>
         <h3>Forespørsel</h3>
         <p>
           En forespørsel er ikke bindende for noen av oss. Du får et tilbud med pris og tidspunkt, og avtalen er
@@ -64,9 +78,43 @@ const avsnitt: Avsnitt[] = [
           <li>
             Beløpet reserveres på Vipps eller kortet når du bestiller, og trekkes når vi har bekreftet leien.
           </li>
+          <li>Bedrifter kan også betale med faktura (EHF), se neste punkt.</li>
           <li>
             Tillegg som kan komme etter leien: drivstoff som ikke er fylt opp, vask av skittent utstyr, og slitasje på
             blad og forbruksdeler etter prislisten. Du får alltid en spesifisert oversikt.
+          </li>
+        </ul>
+      </>
+    ),
+  },
+  {
+    id: 'faktura',
+    tittel: 'Faktura for bedrifter',
+    innhold: (
+      <>
+        <p>
+          Faktura kan bare velges av bedrifter med norsk organisasjonsnummer. Du oppgir firmanavn og org.nr. når du
+          bestiller, og kan legge til en fakturareferanse eller et bestillingsnummer.
+        </p>
+        <ul>
+          <li>
+            Fakturaen sendes som elektronisk faktura (EHF) til organisasjonsnummeret etter at vi har bekreftet leien.
+            Kan bedriften ikke ta imot EHF, sender vi den på e-post.
+          </li>
+          <li>Tillegg etter leien, som drivstoff eller vask, faktureres på samme måte.</li>
+          <li>
+            Betalingsfrist: <Plassholder>antall dager fra fakturadato</Plassholder>.
+          </li>
+          <li>
+            Gebyrer: <Plassholder>eventuelt fakturagebyr, eller at det ikke er noe gebyr</Plassholder>.
+          </li>
+          <li>
+            Ved for sen betaling: <Plassholder>forsinkelsesrente og purring, i tråd med forsinkelsesrenteloven og
+              inkassoloven</Plassholder>.
+          </li>
+          <li>
+            Kredittvurdering: <Plassholder>om dere kredittvurderer bedriften før leien bekreftes, og hva som skjer om
+              den ikke godkjennes</Plassholder>.
           </li>
         </ul>
       </>
@@ -227,11 +275,12 @@ export default function Vilkarside() {
       etikett="Vilkår"
       tittel="Leievilkår"
       ingress={<p>Kort og tydelig: dette gjelder når du leier utstyr av oss.</p>}
-      oppdatert="6. oktober 2026"
+      oppdatert="1. desember 2026"
       merknad={
         <p>
           <strong>Utkast.</strong> Vilkårene er et forslag og må gjennomgås av {firma.navn} før siden tas i bruk,
-          særlig avbestilling, tillegg og ansvar ved skade.
+          særlig avbestilling, tillegg og ansvar ved skade. Fakturavilkårene som er merket «Fylles inn», må fylles
+          inn.
         </p>
       }
       avsnitt={avsnitt}

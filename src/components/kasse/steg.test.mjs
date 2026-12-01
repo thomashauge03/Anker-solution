@@ -1,6 +1,15 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { feilISteg, forsteUferdige, lesSteg, sjekk, stegForFelt, stegliste } from './steg.ts'
+import {
+  feilISteg,
+  forsteUferdige,
+  kanBrukeFaktura,
+  lesSteg,
+  sjekk,
+  stegForFelt,
+  stegliste,
+  velgVei,
+} from './steg.ts'
 
 const liste = {
   linjer: [{ slug: 'motorsag-40', antall: 1 }],
@@ -57,4 +66,48 @@ test('ingen kommer forbi et steg som mangler noe', () => {
   assert.equal(forsteUferdige(feilFor('betaling', liste, tomKunde), 'opplysninger', 'bekreft'), 'opplysninger')
   // Vilkårene krysses av på siste steg, så de stopper ingen på vei dit.
   assert.equal(forsteUferdige(feilFor('betaling', liste, kunde), 'bekreft', 'bekreft'), 'bekreft')
+})
+
+const sag = { linje: { slug: 'motorsag-40', antall: 1 }, maskin: { slug: 'motorsag-40', kunForesporsel: false } }
+const graver = { linje: { slug: 'graver', antall: 1 }, maskin: { slug: 'graver', kunForesporsel: true } }
+const bedrift = { ...liste, kundetype: 'bedrift' }
+const firmakunde = { ...kunde, firma: 'Graving AS', orgnr: '923609016' }
+
+test('faktura kan bare velges av bedrifter, og ikke for utstyr etter avtale', () => {
+  assert.equal(kanBrukeFaktura('bedrift', [sag]), true)
+  assert.equal(kanBrukeFaktura('privat', [sag]), false)
+  assert.equal(kanBrukeFaktura('bedrift', [sag, graver]), false)
+  assert.equal(kanBrukeFaktura('bedrift', []), false)
+})
+
+test('valgt faktura faller tilbake når den ikke lenger går', () => {
+  assert.equal(velgVei('faktura', true, true), 'faktura')
+  // Kunden byttet til privat etter å ha valgt faktura.
+  assert.equal(velgVei('faktura', true, false), 'betaling')
+  assert.equal(velgVei('faktura', false, false), 'foresporsel')
+  // Faktura går selv om Vipps og kort er stengt.
+  assert.equal(velgVei('faktura', false, true), 'faktura')
+  assert.equal(velgVei('betaling', false, true), 'foresporsel')
+  assert.equal(velgVei('foresporsel', true, true), 'foresporsel')
+})
+
+test('faktura sjekkes som en bindende bestilling', () => {
+  const tom = sjekk('faktura', bedrift, { ...firmakunde, epost: '' }, 'henting', ingenAdresse, false, false, false, '')
+  assert.ok(tom['kunde.epost'])
+  assert.ok(tom.godtarVilkar)
+  assert.equal(tom.startForAngrefrist, undefined)
+
+  const ok = sjekk('faktura', bedrift, firmakunde, 'henting', ingenAdresse, true, false, false, '', 'PO-1')
+  assert.deepEqual(ok, {})
+
+  const utenOrgnr = sjekk('faktura', bedrift, { ...firmakunde, orgnr: '923609017' }, 'henting', ingenAdresse, true, false, false, '')
+  assert.ok(utenOrgnr['kunde.orgnr'])
+
+  const privat = sjekk('faktura', liste, kunde, 'henting', ingenAdresse, true, false, false, '')
+  assert.ok(privat.metode)
+  assert.equal(stegForFelt('metode', 'bekreft'), 'bekreft')
+
+  const lang = sjekk('faktura', bedrift, firmakunde, 'henting', ingenAdresse, true, false, false, '', 'x'.repeat(61))
+  assert.equal(stegForFelt('fakturareferanse', 'bekreft'), 'bekreft')
+  assert.ok(lang.fakturareferanse)
 })

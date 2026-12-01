@@ -29,6 +29,17 @@ export function erGyldigOrgnr(verdi: string | undefined): boolean {
 }
 
 /**
+ * Faktura (EHF) er bare for bedrifter. EHF sendes til organisasjonsnummeret
+ * gjennom Peppol, og privatpersoner har ikke noe slikt mottak.
+ */
+export function kanFaktureres(kundetype: string): boolean {
+  return kundetype === 'bedrift'
+}
+
+/** Kundens fakturareferanse eller bestillingsnummer, som står på fakturaen. */
+export const FAKTURAREFERANSE_MAKS = 60
+
+/**
  * Må forbrukeren be om at leien starter før angrefristen er ute? Det gjelder
  * når hentedagen er nærmere enn 14 dager fram. Angrerettloven krever da en
  * uttrykkelig anmodning fra forbrukeren.

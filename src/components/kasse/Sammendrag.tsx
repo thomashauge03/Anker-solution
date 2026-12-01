@@ -78,7 +78,7 @@ export function Sammendrag({
               </>
             ) : null}
             <div className={styles.totalsum}>
-              <dt>{vei === 'betaling' ? 'Å betale' : 'Veiledende pris'}</dt>
+              <dt>{vei === 'betaling' ? 'Å betale' : vei === 'faktura' ? 'Til faktura' : 'Veiledende pris'}</dt>
               <dd>{kronerFraOre(beregning.totalInklOre)}</dd>
             </div>
             {!bedrift && (

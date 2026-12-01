@@ -6,13 +6,15 @@ import { dagerMellom, erIsoDato, iDagINorge } from './dato.ts'
 import {
   erGyldigOrgnr,
   erGyldigTelefon,
+  FAKTURAREFERANSE_MAKS,
+  kanFaktureres,
   MAKS_DAGER_FRAM,
   MAKS_DOGN,
   normaliserTelefon,
   starterForAngrefrist,
 } from './regler.ts'
 
-export { erGyldigOrgnr, normaliserTelefon, starterForAngrefrist } from './regler.ts'
+export { erGyldigOrgnr, kanFaktureres, normaliserTelefon, starterForAngrefrist } from './regler.ts'
 
 z.config(z.locales.no())
 
@@ -99,17 +101,22 @@ function sjekkPeriode(fra: unknown, til: unknown, idag: string, ctx: Kontekst) {
   }
 }
 
+/** Det alle bindende bestillinger har felles, uansett betalingsmåte. */
+const bestillingsfelter = {
+  linjer: z.array(linje).min(1, 'Leielisten er tom.').max(20),
+  fra: z.string(),
+  til: z.string(),
+  levering,
+  kunde: kundeGrunnlag.extend({ epost }),
+  godtarVilkar: z.literal(true, 'Du må godta leievilkårene.'),
+}
+
 /** Bestilling som skal betales med Vipps eller kort. */
 export function betalingsskjema(idag: string = iDagINorge()) {
   return z
     .object({
-      linjer: z.array(linje).min(1, 'Leielisten er tom.').max(20),
-      fra: z.string(),
-      til: z.string(),
-      levering,
-      kunde: kundeGrunnlag.extend({ epost }),
+      ...bestillingsfelter,
       metode: z.enum(['vipps', 'kort']),
-      godtarVilkar: z.literal(true, 'Du må godta leievilkårene.'),
       startForAngrefrist: z.boolean().optional(),
     })
     .superRefine((d, ctx) => {
@@ -127,6 +134,37 @@ export function betalingsskjema(idag: string = iDagINorge()) {
           message: 'Leien starter før angrefristen er ute. Kryss av for at du ber om det.',
         })
       }
+    })
+}
+
+/**
+ * Bestilling som betales med faktura (EHF). Bare for bedrifter, og da må
+ * firmanavn og gyldig org.nr. være med. Angreretten gjelder ikke bedrifter,
+ * så det er ingen anmodning å sjekke.
+ */
+export function fakturaskjema(idag: string = iDagINorge()) {
+  return z
+    .object({
+      ...bestillingsfelter,
+      metode: z.literal('faktura'),
+      fakturareferanse: z
+        .string()
+        .trim()
+        .max(FAKTURAREFERANSE_MAKS, `Høyst ${FAKTURAREFERANSE_MAKS} tegn.`)
+        .optional()
+        .transform((v) => v || undefined),
+    })
+    .superRefine((d, ctx) => {
+      sjekkPeriode(d.fra, d.til, idag, ctx)
+      if (!kanFaktureres(d.kunde.type)) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['metode'],
+          message: 'Faktura er bare for bedrifter. Velg Vipps eller kort.',
+        })
+        return
+      }
+      sjekkBedrift(d.kunde, ctx)
     })
 }
 
@@ -151,6 +189,7 @@ export function foresporselsskjema(idag: string = iDagINorge()) {
 }
 
 export type Betalingsdata = z.output<ReturnType<typeof betalingsskjema>>
+export type Fakturadata = z.output<ReturnType<typeof fakturaskjema>>
 export type Foresporselsdata = z.output<ReturnType<typeof foresporselsskjema>>
 
 /** Første feilmelding per felt, med punktum-sti som nøkkel: «kunde.telefon». */
