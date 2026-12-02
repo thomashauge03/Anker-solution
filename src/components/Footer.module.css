@@ -1,82 +1,97 @@
-.footer {
-  background: var(--svart);
-  color: var(--hvit);
-}
+/* Bunnen: grafitt, logoen, kontakt, åpningstider, lenker, betalingsmåter og
+   firmaopplysningene. */
 
-.footer a {
-  text-decoration: none;
-  background: linear-gradient(currentColor, currentColor) no-repeat left bottom / 0% 1px;
-  transition: background-size 520ms cubic-bezier(0.2, 0.7, 0, 1);
-}
-
-.footer a:hover {
-  background-size: 100% 1px;
-}
-
-.footer a:focus-visible {
+.bunn :focus-visible {
   outline-color: var(--hvit);
 }
 
-/* Samme bølgestreker som mellom seksjonene, i hvitt. */
-.footer .bolge {
-  padding-top: clamp(28px, 3vw, 44px);
-  color: var(--hvit);
-  opacity: 0.85;
-}
-
-.rutenett {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 48px 64px;
-  padding-block: clamp(40px, 5vw, 72px) clamp(56px, 7vw, 96px);
-}
-
-/* Hel logo: viewBox 1396 × 932. */
-.logo {
-  width: clamp(180px, 18vw, 260px);
-  height: auto;
-}
-
-.kolonner {
-  display: grid;
-  grid-template-columns: repeat(3, auto);
-  gap: 40px clamp(40px, 6vw, 96px);
-}
-
-.tittel {
-  margin-bottom: 14px;
-  font-size: 0.8125rem;
-  font-weight: 400;
-  color: rgb(255 255 255 / 0.55);
-}
-
-.liste {
-  display: grid;
-  gap: 8px;
-  font-size: 1rem;
-}
-
-.dempet {
-  color: rgb(255 255 255 / 0.65);
-}
 
 .bunn {
-  padding-block: 24px 32px;
-  border-top: 1px solid rgb(255 255 255 / 0.15);
+  background: var(--grafitt);
+  color: var(--hvit);
+}
+
+.bunnRutenett {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: 48px;
+  padding-block: clamp(56px, 6vw, 88px) clamp(40px, 4vw, 56px);
+}
+
+.bunnRutenett .bunnLogo {
+  width: 150px;
+  height: 100px;
+}
+
+.bunnKolonner {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 32px;
+}
+
+.bunnTittel {
+  margin-bottom: 14px;
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+.bunnListe {
+  display: grid;
+  gap: 8px;
+  font-size: 0.9375rem;
+}
+
+.bunnListe a {
+  text-decoration: none;
+}
+
+.bunnListe a:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+}
+
+.bunnDempet {
+  color: var(--dempet-mork);
+}
+
+.bunnLinje {
+  padding-top: 24px;
+  padding-bottom: 32px;
+  border-top: 1px solid rgb(255 255 255 / 0.16);
   font-size: 0.8125rem;
-  color: rgb(255 255 255 / 0.6);
+  color: var(--dempet-mork);
 }
 
-@media (max-width: 760px) {
-  .kolonner {
-    grid-template-columns: 1fr 1fr;
+@media (max-width: 860px) {
+  .bunnRutenett {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .bunnRutenett .bunnLogo {
+    width: 120px;
+    height: 80px;
   }
 }
 
-@media (max-width: 420px) {
-  .kolonner {
-    grid-template-columns: 1fr;
+@media (max-width: 560px) {
+  .bunnKolonner {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
   }
 }
+
+.bunnBetaling {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+  padding-bottom: 32px;
+}
+
+.bunnBetaling .bunnTittel {
+  margin: 0;
+}
+
+.bunnBetaling p {
+  font-size: 0.875rem;
+}
+

@@ -1,3 +1,4 @@
 .side {
+  padding-top: clamp(40px, 5vw, 72px);
   padding-bottom: clamp(56px, 8vw, 112px);
 }

@@ -1,5 +1,4 @@
 import type { Metadata } from 'next'
-import { Bolgeskille } from '@/components/Bolgeskille'
 import { Katalog } from '@/components/Katalog'
 import { Sidehode } from '@/components/Sidehode'
 import { kategorier, maskiner } from '@/data/maskiner'
@@ -17,12 +16,11 @@ export default async function Maskinside({ searchParams }: PageProps<'/maskiner'
 
   return (
     <>
-      <Sidehode etikett="Utvalg" tittel="Maskiner" form={11}>
+      <Sidehode etikett="Utvalg" tittel="Maskiner">
         <p className="ingress">
           {maskiner.length} maskiner og verktøy. Pris per døgn, og fra fire døgn betaler du ukepris.
         </p>
       </Sidehode>
-      <Bolgeskille form={3} />
       {/* Nøkkelen gjør at en lenke til et annet filter starter katalogen på
           nytt, i stedet for å beholde det forrige. */}
       <Katalog

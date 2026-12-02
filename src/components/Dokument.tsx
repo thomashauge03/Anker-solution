@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { Bolgeskille } from './Bolgeskille'
+import { Sidehode } from './Sidehode'
 import styles from './Dokument.module.css'
 
 export type Avsnitt = { id: string; tittel: string; innhold: ReactNode }
@@ -22,16 +22,11 @@ export function Dokument({
 }) {
   return (
     <>
-      <div className="ramme">
-        <header className={`sidehode ${styles.hode}`}>
-          <p className="etikett">{etikett}</p>
-          <h1 className="tittel">{tittel}</h1>
-          <div className="ingress">{ingress}</div>
-          <p className="etikett dempet">Sist oppdatert {oppdatert}</p>
-          {merknad && <div className="utkast">{merknad}</div>}
-        </header>
-      </div>
-      <Bolgeskille form={7} />
+      <Sidehode etikett={etikett} tittel={tittel} smal>
+        <div className="ingress">{ingress}</div>
+        <p className="etikett dempet">Sist oppdatert {oppdatert}</p>
+        {merknad && <div className="utkast">{merknad}</div>}
+      </Sidehode>
 
       <div className={`ramme ${styles.dokument} ${styles.rutenett}`}>
         <nav aria-label="Innhold" className={styles.innhold}>

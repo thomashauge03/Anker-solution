@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next'
-import { Archivo, Hanken_Grotesk } from 'next/font/google'
+import { Schibsted_Grotesk } from 'next/font/google'
 import type { ReactNode } from 'react'
 import { Demobaand } from '@/components/Demobaand'
 import { Footer } from '@/components/Footer'
@@ -8,21 +8,13 @@ import { firma } from '@/data/firma'
 import { erDemo, nettstedBase } from '@/lib/miljo'
 import './globals.css'
 
-// Hanken Grotesk er den fritt lisensierte skriften som ligger nærmest
-// NorgesBank-skriften på nbim.no. next/font laster den ned ved bygging og
-// serverer den selv, så ingen forespørsler går til Google fra nettleseren.
-const hanken = Hanken_Grotesk({
-  subsets: ['latin'],
-  variable: '--font-hanken',
-  display: 'swap',
-})
-
-// Archivo i bred, tung utgave gir blokkete overskrifter. Breddeaksen må
-// lastes eksplisitt; ellers følger bare vekten med.
-const archivo = Archivo({
-  subsets: ['latin'],
-  variable: '--font-archivo',
-  axes: ['wdth'],
+// Schibsted Grotesk er en norsk grotesk som tåler å stå stort og tungt i
+// overskrifter og er rolig i brødtekst. next/font laster den ned ved
+// bygging og serverer den selv, så ingen forespørsler går til Google fra
+// nettleseren.
+const grotesk = Schibsted_Grotesk({
+  subsets: ['latin', 'latin-ext'],
+  variable: '--font-skrift',
   display: 'swap',
 })
 
@@ -44,12 +36,12 @@ export const metadata: Metadata = {
 }
 
 export const viewport: Viewport = {
-  themeColor: '#0b0b0b',
+  themeColor: '#15335e',
 }
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="nb" className={`${hanken.variable} ${archivo.variable}`}>
+    <html lang="nb" className={grotesk.variable}>
       <body>
         <a href="#innhold" className="hopp-til-innhold">
           Hopp til innholdet

@@ -1,5 +1,4 @@
 import type { Metadata } from 'next'
-import { Bolgeskille } from '@/components/Bolgeskille'
 import { KontaktSkjema } from '@/components/KontaktSkjema'
 import { MvaTekst, Pris } from '@/components/Pris'
 import { Sidehode } from '@/components/Sidehode'
@@ -18,13 +17,12 @@ export default async function Kontaktside({ searchParams }: PageProps<'/kontakt'
 
   return (
     <>
-      <Sidehode etikett="Kontakt" tittel="Spør oss" form={12}>
+      <Sidehode etikett="Kontakt" tittel="Spør oss">
         <p className="ingress">
           Lurer du på noe om utstyr, fører, lang leie eller levering lenger unna? Skriv hva jobben er, så svarer vi{' '}
           {firma.svartid}. Vil du leie, legger du utstyret i leielisten og går gjennom kassen.
         </p>
       </Sidehode>
-      <Bolgeskille form={6} />
 
       <div className={`ramme ${styles.side} ${styles.rutenett}`}>
         <KontaktSkjema maskin={maskin ? { slug: maskin.slug, navn: maskin.navn, kode: maskin.kode } : null} />

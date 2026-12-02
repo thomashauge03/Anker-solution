@@ -1,73 +1,712 @@
-/* ---------- Slik leier du (svart bånd) ---------- */
+/* Forsiden: merkefargen som flate øverst (heroen) og nederst (kontakt),
+   faktastripe og «Slik leier du» på grafitt, hvitt mellom. */
+
+.merkeflate :focus-visible {
+  outline-color: var(--hvit);
+}
+
+.mork :focus-visible {
+  outline-color: var(--hvit);
+}
+
+.faktaBand :focus-visible {
+  outline-color: var(--hvit);
+}
+
+/* ---------- Merkeflater ---------- */
+
+.merkeflate {
+  background: var(--merke);
+  color: var(--hvit);
+}
+
+
+/* ---------- Hero ---------- */
+
+.hero {
+  position: relative;
+  overflow: hidden;
+}
+
+/* Ankeret fra logoen, stort og beskåret, tone i tone på merkeflaten. Det er
+   merket som gjør flaten gjenkjennelig også på lang avstand. */
+.hero .heroMerke {
+  position: absolute;
+  right: clamp(-120px, -4vw, -24px);
+  top: clamp(24px, 4vw, 56px);
+  width: auto;
+  height: 122%;
+  max-width: none;
+  aspect-ratio: 520 / 720;
+  color: var(--merke-tone);
+  pointer-events: none;
+  animation: senkes 1400ms var(--myk) both;
+}
+
+.heroInnhold {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  min-height: clamp(500px, 70vh, 780px);
+  min-height: clamp(500px, 70svh, 780px);
+  padding-block: clamp(56px, 8vw, 120px);
+}
+
+.heroTekst {
+  display: grid;
+  gap: 28px;
+  justify-items: start;
+  max-width: 1000px;
+  animation: opp 700ms var(--myk) both;
+}
+
+.heroEtikett {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.heroEtikett::before {
+  content: '';
+  width: 32px;
+  height: 4px;
+  background: currentColor;
+}
+
+.heroTittel {
+  max-width: 10.5ch;
+  font-size: clamp(3.25rem, 10vw, 10rem);
+  font-weight: 900;
+  line-height: 0.88;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+
+.ingress {
+  max-width: 44ch;
+  font-size: clamp(1.125rem, 1.5vw, 1.3125rem);
+  line-height: 1.5;
+}
+
+.heroKnapper {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px 32px;
+  margin-top: 8px;
+}
+
+@keyframes opp {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+
+@keyframes senkes {
+  from {
+    opacity: 0;
+    transform: translateY(-6%);
+  }
+}
+
+@media (max-width: 760px) {
+  .hero .heroMerke {
+    top: auto;
+    bottom: -18%;
+    right: -18%;
+    height: 78%;
+  }
+  .heroInnhold {
+    min-height: 0;
+    padding-bottom: 72px;
+  }
+}
+
+/* ---------- Knapper og pil-lenker ---------- */
+
+.knapp {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 0 26px;
+  border: 2px solid transparent;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: 1.1;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background-color 220ms,
+    color 220ms,
+    border-color 220ms;
+}
+
+.knapp svg,
+.pilLenke svg {
+  transition: transform 420ms var(--myk);
+}
+
+.knapp:hover svg,
+.pilLenke:hover svg {
+  transform: translateX(4px);
+}
+
+.knapp.knappHvit {
+  background: var(--hvit);
+  border-color: var(--hvit);
+  color: var(--merke);
+}
+
+.knapp.knappHvit:hover {
+  background: var(--grafitt);
+  border-color: var(--grafitt);
+  color: var(--hvit);
+}
+
+.knapp.knappOmriss {
+  border-color: var(--hvit);
+  color: var(--hvit);
+}
+
+.knapp.knappOmriss:hover {
+  background: var(--hvit);
+  color: var(--merke);
+}
+
+.pilLenke {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 4px;
+  border-bottom: 2px solid currentColor;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+/* ---------- Faktastripa ---------- */
+
+.faktaBand {
+  background: var(--grafitt);
+  color: var(--hvit);
+}
+
+.fakta {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.fakta > div {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  padding: clamp(28px, 3vw, 40px) 24px clamp(28px, 3vw, 40px) 0;
+}
+
+.fakta > div + div {
+  padding-left: 24px;
+  border-left: 1px solid rgb(255 255 255 / 0.16);
+}
+
+.fakta dt {
+  font-size: clamp(1.5rem, 2.4vw, 2.375rem);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.fakta dd {
+  margin: 0;
+  max-width: 28ch;
+  font-size: 0.9375rem;
+  color: var(--dempet-mork);
+}
+
+@media (max-width: 860px) {
+  .fakta {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .fakta > div {
+    padding: 24px 12px 24px 0;
+  }
+  .fakta > div:nth-child(odd) {
+    padding-left: 0;
+    border-left: 0;
+  }
+  .fakta > div:nth-child(even) {
+    padding-left: 16px;
+  }
+  .fakta > div:nth-child(n + 3) {
+    border-top: 1px solid rgb(255 255 255 / 0.16);
+  }
+}
+
+/* ---------- Seksjonene ---------- */
+
+.blokk {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(20px, 2.4vw, 32px);
+  padding-block: clamp(64px, 8vw, 128px);
+}
+
+/* Liten etikett: en kloss i merkefargen og ordet, i vanlig skrift, ikke versaler. */
+.etikett {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+
+.etikett::before {
+  content: '';
+  width: 14px;
+  height: 14px;
+  background: var(--aksent);
+}
+
+.merkeflate .etikett::before {
+  background: var(--hvit);
+}
+
+.blokkHode {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px 32px;
+  margin-bottom: clamp(8px, 1.6vw, 24px);
+}
+
+.overskrift {
+  font-size: clamp(2rem, 4.6vw, 4.25rem);
+  font-weight: 900;
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 600px) {
+  .overskrift,
+  .heroTittel {
+    -webkit-hyphens: auto;
+    hyphens: auto;
+  }
+}
+
+/* ---------- Utvalget ---------- */
+
+.indeks {
+  border-top: 3px solid var(--grafitt);
+}
+
+.indeks li {
+  border-bottom: 1px solid var(--linje);
+}
+
+/* Raden får merkefargen ved hover. Skyggen strekker flaten litt ut på
+   sidene uten å flytte noe. */
+.rad {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr) 130px 140px 44px;
+  align-items: center;
+  gap: 0 24px;
+  padding: 22px 0;
+  text-decoration: none;
+  transition:
+    background-color 240ms,
+    box-shadow 240ms,
+    color 240ms;
+}
+
+.radNr {
+  font-size: 0.9375rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.radNavn {
+  font-size: clamp(1.375rem, 2.6vw, 2.5rem);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  transition: transform 480ms var(--myk);
+}
+
+.radAntall,
+.radFra {
+  font-size: 0.9375rem;
+  color: var(--dempet);
+  white-space: nowrap;
+  transition: color 240ms;
+}
+
+.radFra {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.radPil {
+  justify-self: end;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  background: var(--grafitt);
+  color: var(--hvit);
+  transition:
+    background-color 240ms,
+    color 240ms;
+}
+
+.rad:hover,
+.rad:focus-visible {
+  background: var(--aksent);
+  box-shadow:
+    -16px 0 0 var(--aksent),
+    16px 0 0 var(--aksent);
+  color: var(--hvit);
+}
+
+.rad:hover .radAntall,
+.rad:hover .radFra,
+.rad:focus-visible .radAntall,
+.rad:focus-visible .radFra {
+  color: var(--hvit);
+}
+
+.rad:hover .radNavn {
+  transform: translateX(8px);
+}
+
+.rad:hover .radPil,
+.rad:focus-visible .radPil {
+  background: var(--hvit);
+  color: var(--merke);
+}
+
+@media (max-width: 760px) {
+  .rad {
+    grid-template-columns: 30px minmax(0, 1fr) 44px;
+    grid-template-areas:
+      'nr navn pil'
+      'nr fra pil';
+    gap: 4px 12px;
+    padding: 16px 0;
+  }
+  .radNr {
+    grid-area: nr;
+    align-self: start;
+    padding-top: 5px;
+  }
+  .radNavn {
+    grid-area: navn;
+  }
+  .radAntall {
+    display: none;
+  }
+  .radFra {
+    grid-area: fra;
+    text-align: left;
+  }
+  .radPil {
+    grid-area: pil;
+  }
+}
+
+/* ---------- Slik leier du: grafitt ---------- */
+
+.mork {
+  background: var(--grafitt);
+  color: var(--hvit);
+}
 
 .steg {
+  --rute: clamp(64px, 6vw, 88px);
+  --mellomrom: clamp(24px, 3vw, 56px);
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 40px clamp(24px, 3vw, 56px);
+  gap: 40px var(--mellomrom);
+  margin-top: clamp(16px, 2.4vw, 40px);
 }
 
 .steg li {
+  position: relative;
   display: grid;
   align-content: start;
-  gap: 14px;
-  padding-top: 24px;
-  border-top: 1px solid currentColor;
+  gap: 12px;
 }
 
+/* Kloss i merkefargen med nummeret, og en tynn linje videre til neste steg. */
 .stegNr {
-  font-family: var(--overskrift-skrift);
-  font-size: clamp(3.25rem, 6vw, 5.5rem);
-  font-weight: 800;
-  font-stretch: 112%;
-  line-height: 0.9;
-  letter-spacing: -0.03em;
+  display: grid;
+  place-items: center;
+  width: var(--rute);
+  height: var(--rute);
+  background: var(--aksent);
+  color: var(--hvit);
+  font-size: clamp(1.75rem, 2.6vw, 2.5rem);
+  font-weight: 900;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.steg li:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: calc(var(--rute) / 2 - 1px);
+  left: calc(var(--rute) + 16px);
+  right: calc(16px - var(--mellomrom));
+  height: 2px;
+  background: rgb(255 255 255 / 0.22);
 }
 
 .stegTittel {
-  margin-top: 12px;
-  font-family: var(--overskrift-skrift);
-  font-size: 1.375rem;
-  font-weight: 700;
-  line-height: 1.15;
-  letter-spacing: -0.01em;
+  margin-top: 16px;
+  font-size: clamp(1.375rem, 1.9vw, 1.625rem);
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
 }
 
 .stegTekst {
   max-width: 36ch;
-  color: var(--dempet);
+  color: var(--dempet-mork);
 }
 
 @media (max-width: 760px) {
   .steg {
+    --rute: 56px;
     grid-template-columns: minmax(0, 1fr);
+    gap: 36px;
+  }
+  .steg li {
+    grid-template-columns: var(--rute) minmax(0, 1fr);
+    column-gap: 20px;
+    row-gap: 6px;
+  }
+  .stegNr {
+    grid-row: span 2;
+    align-self: start;
+  }
+  .stegTittel {
+    margin-top: 2px;
+  }
+  .steg li:not(:last-child)::after {
+    top: calc(var(--rute) + 10px);
+    bottom: -26px;
+    left: calc(var(--rute) / 2 - 1px);
+    right: auto;
+    width: 2px;
+    height: auto;
   }
 }
 
 /* ---------- Ofte leid ---------- */
 
-.kort {
+.kortRutenett {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 32px clamp(16px, 2vw, 28px);
+  gap: 36px clamp(16px, 2vw, 28px);
 }
 
 @media (max-width: 1180px) {
-  .kort {
+  .kortRutenett {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-/* ---------- Kontakt ---------- */
+.kort {
+  position: relative;
+  display: grid;
+  gap: 16px;
+  align-content: start;
+}
+
+.kortBilde {
+  --hull: var(--flate);
+  position: relative;
+  overflow: hidden;
+  padding: 18% 12% 10%;
+  background: var(--flate);
+  border-bottom: 4px solid var(--grafitt);
+  color: var(--grafitt);
+  transition:
+    background-color 320ms,
+    border-color 320ms,
+    color 320ms;
+}
+
+.kortBilde svg {
+  width: 100%;
+  height: auto;
+  transition: transform 700ms var(--myk);
+}
+
+.kortMerke {
+  position: absolute;
+  left: 12px;
+  top: 12px;
+  padding: 4px 9px;
+  background: var(--aksent);
+  color: var(--hvit);
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.3;
+  transition:
+    background-color 320ms,
+    color 320ms;
+}
+
+.kortPil {
+  position: absolute;
+  right: 12px;
+  top: 12px;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  background: var(--hvit);
+  color: var(--merke);
+  opacity: 0;
+  transform: translate(-8px, 8px);
+  transition:
+    opacity 320ms,
+    transform 520ms var(--myk);
+}
+
+.kortTekst {
+  display: grid;
+  gap: 4px;
+}
+
+.kortNavn {
+  font-size: 1.25rem;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+}
+
+.kortLenke {
+  text-decoration: none;
+}
+
+/* Hele kortet er klikkbart, men lenketeksten er bare maskinnavnet. */
+.kortLenke::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.kort .kortLenke:focus-visible {
+  outline: none;
+}
+
+.kort .kortLenke:focus-visible::after {
+  outline: 3px solid var(--grafitt);
+  outline-offset: 4px;
+}
+
+.kortPris {
+  font-size: 0.9375rem;
+  color: var(--dempet);
+}
+
+.kortBelop {
+  color: var(--grafitt);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.kortEnhet {
+  font-size: 0.875rem;
+}
+
+/* Hover og fokus: flaten får merkefargen, maskinen hvit og kjører litt fram. */
+.kort:hover .kortBilde,
+.kort:focus-within .kortBilde {
+  --hull: var(--aksent);
+  background: var(--aksent);
+  border-color: var(--merke-mork);
+  color: var(--hvit);
+}
+
+.kort:hover .kortBilde svg,
+.kort:focus-within .kortBilde svg {
+  transform: translateX(6%) scale(1.04);
+}
+
+.kort:hover .kortMerke,
+.kort:focus-within .kortMerke {
+  background: var(--hvit);
+  color: var(--merke);
+}
+
+.kort:hover .kortPil,
+.kort:focus-within .kortPil {
+  opacity: 1;
+  transform: none;
+}
+
+.kort:hover .kortLenke {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.18em;
+}
+
+@media (max-width: 560px) {
+  .kortRutenett {
+    gap: 28px 12px;
+  }
+  .kortNavn {
+    font-size: 1.0625rem;
+  }
+  .kortMerke {
+    left: 8px;
+    top: 8px;
+    padding: 2px 6px;
+    font-size: 0.6875rem;
+  }
+  .kortPil {
+    display: none;
+  }
+}
+
+/* ---------- Kontakt: merkeflate ---------- */
 
 .kontakt {
+  padding-block: clamp(72px, 9vw, 144px);
+}
+
+.kontaktRad {
+  display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: end;
+  gap: 32px clamp(32px, 5vw, 96px);
+}
+
+.kontakt .kontaktTittel {
+  max-width: 14ch;
+  font-size: clamp(2.375rem, 6.4vw, 6rem);
+  line-height: 0.92;
+  letter-spacing: -0.045em;
 }
 
 .kontaktTekst {
   max-width: 46ch;
-  margin-top: 16px;
-  color: var(--dempet);
+  margin-top: 24px;
+  font-size: clamp(1.0625rem, 1.4vw, 1.25rem);
 }
 
 .kontaktKnapper {
@@ -77,7 +716,36 @@
 }
 
 @media (max-width: 960px) {
-  .kontakt {
+  .kontaktRad {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+
+.heroBetaling {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  margin-top: 8px;
+}
+
+.heroBetaling p {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--hvit);
+}
+
+
+
+@media (prefers-reduced-motion: reduce) {
+  .heroTekst,
+  .hero .heroMerke {
+    animation: none;
+  }
+  .rad:hover .radNavn,
+  .kort:hover .kortBilde svg,
+  .kort:focus-within .kortBilde svg {
+    transform: none;
   }
 }

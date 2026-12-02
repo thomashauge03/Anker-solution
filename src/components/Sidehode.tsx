@@ -1,32 +1,29 @@
 import type { ReactNode } from 'react'
-import { Bolgefelt } from './Bolgefelt'
+import { Logo } from './Logo'
 import styles from './Sidehode.module.css'
 
 /**
- * Toppen av en underside: etikett, blokkete tittel og ingress til venstre,
- * og et stille bånd av bølgestreker til høyre, så siden ikke står tom.
+ * Toppen av en underside: en flate i merkefargen med etikett, tung tittel og
+ * ingress, og ankeret fra logoen stort og beskåret til høyre, som på forsiden.
  */
 export function Sidehode({
   etikett,
   tittel,
-  form = 1,
   smal = false,
   children,
 }: {
   etikett: string
   tittel: string
-  /** Forløpet til bølgestrekene; ulike sider får ulike bånd. */
-  form?: number
-  /** Smalere tekstkolonne, for lange dokumenter. */
+  /** Bredere tekstkolonne, for lange dokumenter. */
   smal?: boolean
   children?: ReactNode
 }) {
   return (
-    <div className={styles.topp}>
-      <Bolgefelt form={form} className={styles.felt} />
+    <div className={`merkeflate ${styles.topp}`}>
+      <Logo variant="merke" dekorativ className={styles.merke} />
       <header className={`ramme sidehode ${styles.hode}`}>
         <div className={smal ? `${styles.tekst} ${styles.smal}` : styles.tekst}>
-          <p className="etikett">{etikett}</p>
+          <p className={`etikett ${styles.etikett}`}>{etikett}</p>
           <h1 className="tittel">{tittel}</h1>
           {children}
         </div>

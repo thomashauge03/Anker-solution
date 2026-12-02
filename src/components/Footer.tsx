@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { adresseLinje, firma } from '@/data/firma'
-import { Bolgeskille } from './Bolgeskille'
+import { Betalingsmerker } from './Betalingsmerker'
 import { Logo } from './Logo'
 import styles from './Footer.module.css'
 
@@ -8,27 +8,26 @@ export function Footer() {
   const aar = new Date().getFullYear()
   const aapne = firma.apningstider.filter((a) => a.tid !== 'Stengt')
   return (
-    <footer className={styles.footer}>
-      <Bolgeskille form={9} className={styles.bolge} />
-      <div className={`ramme ${styles.rutenett}`}>
-        <Logo variant="hel" className={styles.logo} />
+    <footer className={styles.bunn}>
+      <div className={`ramme ${styles.bunnRutenett}`}>
+        <Logo variant="hel" className={styles.bunnLogo} />
 
-        <div className={styles.kolonner}>
+        <div className={styles.bunnKolonner}>
           <div>
-            <h2 className={styles.tittel}>Kontakt</h2>
-            <ul role="list" className={styles.liste}>
+            <h2 className={styles.bunnTittel}>Kontakt</h2>
+            <ul role="list" className={styles.bunnListe}>
               <li>
                 <a href={`tel:${firma.telefon}`}>{firma.telefonVisning}</a>
               </li>
               <li>
                 <a href={`mailto:${firma.epost}`}>{firma.epost}</a>
               </li>
-              <li className={styles.dempet}>{adresseLinje}</li>
+              <li className={styles.bunnDempet}>{adresseLinje}</li>
             </ul>
           </div>
           <div>
-            <h2 className={styles.tittel}>Åpent</h2>
-            <ul role="list" className={styles.liste}>
+            <h2 className={styles.bunnTittel}>Åpent</h2>
+            <ul role="list" className={styles.bunnListe}>
               {aapne.map((a) => (
                 <li key={a.dager}>
                   {a.kort} {a.tid}
@@ -37,8 +36,8 @@ export function Footer() {
             </ul>
           </div>
           <div>
-            <h2 className={styles.tittel}>Mer</h2>
-            <ul role="list" className={styles.liste}>
+            <h2 className={styles.bunnTittel}>Mer</h2>
+            <ul role="list" className={styles.bunnListe}>
               <li>
                 <Link href="/maskiner">Maskiner og utstyr</Link>
               </li>
@@ -53,7 +52,13 @@ export function Footer() {
         </div>
       </div>
 
-      <p className={`ramme ${styles.bunn}`}>
+      <div className={`ramme ${styles.bunnBetaling}`}>
+        <h2 className={styles.bunnTittel}>Betaling</h2>
+        <Betalingsmerker />
+        <p className={styles.bunnDempet}>Faktura med EHF gjelder bedrifter.</p>
+      </div>
+
+      <p className={`ramme ${styles.bunnLinje}`}>
         © {aar} {firma.juridiskNavn} · Org.nr. {firma.orgnr}
         {firma.mvaRegistrert ? ' MVA' : ''} · {firma.register} · Forretningskontor {firma.forretningskontor}
       </p>

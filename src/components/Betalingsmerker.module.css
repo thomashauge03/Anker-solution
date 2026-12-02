@@ -1,0 +1,55 @@
+.merker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Hvit brikke med samme høyde for alle merker, som på en betalingsterminal. */
+.brikke {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 56px;
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid rgb(0 0 0 / 0.1);
+  border-radius: 5px;
+  background: #ffffff;
+  line-height: 1;
+  white-space: nowrap;
+  font-family: 'Helvetica Neue', Arial, sans-serif;
+}
+
+.vipps {
+  width: auto;
+  height: 15px;
+}
+
+.visa {
+  width: auto;
+  height: 12px;
+}
+
+.mastercard {
+  width: auto;
+  height: 20px;
+}
+
+.ehf {
+  color: #0c2c5c;
+}
+
+.ehfNavn {
+  font-size: 0.875rem;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+}
+
+.ehfTekst {
+  font-size: 0.75rem;
+  font-weight: 500;
+}

@@ -1,30 +1,38 @@
-/* Fast høyde og helt hvit bakgrunn: ingenting endrer seg mens man scroller. */
-.header {
+/* Toppen: merkefargen som flate, logoen i hvitt. Meny, leieliste med teller
+   og mobilmeny. Står fast øverst mens man scroller. */
+
+.topp :focus-visible {
+  outline-color: var(--hvit);
+}
+
+
+.topp {
   position: sticky;
   top: 0;
   z-index: 50;
-  background: var(--hvit);
-  border-bottom: 1px solid var(--linje);
+  background: var(--merke);
+  color: var(--hvit);
+  box-shadow: inset 0 -1px 0 rgb(0 0 0 / 0.14);
 }
 
-.rad {
+.toppRad {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 24px;
-  height: var(--header-hoyde);
+  height: var(--topp-hoyde);
 }
 
-.logo {
+.toppLogo {
   display: block;
   color: inherit;
   text-decoration: none;
 }
 
 /* Hel logo: viewBox 1396 × 932, altså 3 : 2. */
-.logoBilde {
-  width: 108px;
-  height: 72px;
+.toppLogo .toppLogoBilde {
+  width: 99px;
+  height: 66px;
 }
 
 .nav ul {
@@ -33,15 +41,14 @@
   gap: clamp(24px, 3vw, 44px);
 }
 
-/* Strek under lenken som tegnes inn fra venstre ved hover. */
 .navlenke {
   position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   padding: 8px 0;
   font-size: 1rem;
-  font-weight: 400;
+  font-weight: 600;
   text-decoration: none;
 }
 
@@ -51,11 +58,11 @@
   left: 0;
   right: 0;
   bottom: 2px;
-  height: 1px;
+  height: 2px;
   background: currentColor;
   transform: scaleX(0);
   transform-origin: right;
-  transition: transform 520ms cubic-bezier(0.2, 0.7, 0, 1);
+  transition: transform 480ms var(--myk);
 }
 
 .navlenke:hover::after,
@@ -64,31 +71,30 @@
   transform-origin: left;
 }
 
+/* Streken under leielisten skal ikke gå under telleren. */
+.listelenke::after {
+  right: 34px;
+}
+
 .teller {
   display: inline-grid;
   place-items: center;
-  min-width: 22px;
-  height: 22px;
-  padding: 0 6px;
-  border-radius: 999px;
-  background: var(--svart);
-  color: var(--hvit);
-  font-size: 0.75rem;
-  font-weight: 600;
-  transition: transform 420ms cubic-bezier(0.2, 0.7, 0, 1);
+  min-width: 24px;
+  height: 24px;
+  padding: 0 7px;
+  background: var(--hvit);
+  color: var(--merke);
+  font-size: 0.8125rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
 }
 
 .teller[data-tom] {
   background: transparent;
-  color: var(--svart);
-  box-shadow: inset 0 0 0 1px var(--svart);
+  color: var(--hvit);
+  box-shadow: inset 0 0 0 2px var(--hvit);
 }
-
-.navlenke:hover .teller {
-  transform: rotate(-12deg) scale(1.1);
-}
-
-/* ---------- Mobil ---------- */
 
 .mobil {
   display: none;
@@ -101,6 +107,7 @@
   place-items: center;
   width: 44px;
   height: 44px;
+  color: inherit;
   text-decoration: none;
 }
 
@@ -112,38 +119,58 @@
   padding: 0;
   border: 0;
   background: none;
+  color: inherit;
 }
 
+/* To streker som blir et kryss når menyen er åpen. */
 .menystreker {
   position: relative;
-  width: 22px;
-  height: 8px;
-  border-top: 1.5px solid currentColor;
-  border-bottom: 1.5px solid currentColor;
-  transition: transform var(--rask);
+  width: 24px;
+  height: 10px;
 }
 
-.menystreker[data-apen='true'] {
-  height: 0;
-  border-bottom: 0;
-  transform: rotate(45deg);
-}
-
-.menystreker[data-apen='true']::after {
+.menystreker::before,
+.menystreker::after {
   content: '';
   position: absolute;
-  inset: -1.5px 0 auto;
-  border-top: 1.5px solid currentColor;
-  transform: rotate(90deg);
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: currentColor;
+  transition: transform 320ms var(--myk);
+}
+
+.menystreker::before {
+  top: 0;
+}
+
+.menystreker::after {
+  bottom: 0;
+}
+
+.menystreker[data-apen]::before {
+  transform: translateY(3.5px) rotate(45deg);
+}
+
+.menystreker[data-apen]::after {
+  transform: translateY(-3.5px) rotate(-45deg);
 }
 
 .mobilmeny {
   position: fixed;
-  inset: var(--header-hoyde) 0 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 49;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 40px;
   overflow-y: auto;
-  padding: 16px var(--marg) 40px;
-  background: var(--svart);
+  padding: 16px var(--marg) 104px;
+  background: var(--merke);
   color: var(--hvit);
+  box-shadow: inset 0 1px 0 rgb(0 0 0 / 0.14);
 }
 
 .mobilmeny[hidden] {
@@ -151,69 +178,69 @@
 }
 
 .mobillenker li {
-  border-bottom: 1px solid rgb(255 255 255 / 0.18);
-  animation: menylinje 520ms cubic-bezier(0.2, 0.7, 0, 1) both;
-  animation-delay: calc(var(--i) * 60ms);
-}
-
-@keyframes menylinje {
-  from {
-    opacity: 0;
-    transform: translateY(16px);
-  }
+  border-bottom: 2px solid rgb(255 255 255 / 0.28);
+  animation: innFraVenstre 420ms var(--myk) both;
+  animation-delay: calc(var(--i) * 45ms);
 }
 
 .mobillenker a {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 20px 0;
-  font-size: 2.25rem;
-  font-weight: 500;
-  letter-spacing: -0.03em;
+  gap: 16px;
+  padding: 18px 0;
+  font-size: clamp(1.75rem, 8vw, 2.5rem);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.025em;
   text-decoration: none;
 }
 
 .mobillenker a[aria-current='page'] {
   text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 8px;
-}
-
-.mobillenker a:focus-visible,
-.mobilkontakt a:focus-visible {
-  outline-color: var(--hvit);
+  text-decoration-thickness: 3px;
+  text-underline-offset: 0.18em;
 }
 
 .mobilkontakt {
   display: grid;
-  gap: 8px;
-  margin-top: 32px;
-  color: rgb(255 255 255 / 0.75);
+  gap: 6px;
+  font-weight: 600;
 }
 
 .mobilkontakt a {
   text-decoration: none;
 }
 
-@media (max-width: 760px) {
+@keyframes innFraVenstre {
+  from {
+    opacity: 0;
+    transform: translateX(-16px);
+  }
+}
+
+@media (max-width: 860px) {
   .nav {
     display: none;
   }
   .mobil {
     display: flex;
   }
-}
-
-@media (max-width: 760px) {
-  .logoBilde {
+  .toppLogo .toppLogoBilde {
     width: 84px;
     height: 56px;
   }
 }
 
-@media (min-width: 761px) {
+@media (min-width: 861px) {
   .mobilmeny {
-    display: none !important;
+    display: none;
+  }
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+  .mobillenker li {
+    animation: none;
   }
 }

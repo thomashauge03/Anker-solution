@@ -1,9 +1,6 @@
 .dokument {
+  padding-top: clamp(48px, 6vw, 88px);
   padding-bottom: clamp(56px, 8vw, 112px);
-}
-
-.hode {
-  max-width: 860px;
 }
 
 .rutenett {
@@ -61,7 +58,6 @@
   font-family: var(--overskrift-skrift);
   font-size: 1.5rem;
   font-weight: 800;
-  font-stretch: 112%;
   letter-spacing: -0.015em;
   line-height: 1.15;
 }
@@ -70,7 +66,6 @@
   font-family: var(--skrift);
   font-size: 0.8125rem;
   font-weight: 400;
-  font-stretch: 100%;
   letter-spacing: 0;
 }
 

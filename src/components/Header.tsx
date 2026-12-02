@@ -3,10 +3,10 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
-import { firma } from '@/data/firma'
-import { antallILista, useLeieliste } from '@/lib/leieliste'
 import { Logo } from './Logo'
 import { Pil } from './Pil'
+import { firma } from '@/data/firma'
+import { antallILista, useLeieliste } from '@/lib/leieliste'
 import styles from './Header.module.css'
 
 const lenker = [
@@ -15,16 +15,18 @@ const lenker = [
   { href: '/kontakt', tekst: 'Kontakt' },
 ]
 
+// Toppen står på merkeflaten, med logoen i hvitt: meny, leieliste med
+// teller og mobilmeny. Den står fast øverst mens man scroller.
 export function Header() {
   const sti = usePathname()
   const antall = antallILista(useLeieliste())
   const [apen, settApen] = useState(false)
   // Menyen legges rett under toppen, enten båndet over er synlig eller ikke.
   const [menyTopp, settMenyTopp] = useState(0)
-  const headerRef = useRef<HTMLElement>(null)
+  const toppRef = useRef<HTMLElement>(null)
 
   function vekslMeny() {
-    settMenyTopp(headerRef.current?.getBoundingClientRect().bottom ?? 0)
+    settMenyTopp(toppRef.current?.getBoundingClientRect().bottom ?? 0)
     settApen((a) => !a)
   }
 
@@ -44,12 +46,13 @@ export function Header() {
   }, [apen])
 
   const erAktiv = (href: string) => !href.includes('#') && (sti === href || sti.startsWith(`${href}/`))
+  const listeNavn = `Leieliste, ${antall} ${antall === 1 ? 'enhet' : 'enheter'}`
 
   return (
-    <header className={styles.header} ref={headerRef}>
-      <div className={`ramme ${styles.rad}`}>
-        <Link href="/" className={styles.logo} aria-label="Anker Solutions, til forsiden" onClick={() => settApen(false)}>
-          <Logo variant="hel" dekorativ className={styles.logoBilde} />
+    <header className={styles.topp} ref={toppRef}>
+      <div className={`ramme ${styles.toppRad}`}>
+        <Link href="/" className={styles.toppLogo} aria-label="Anker Solutions, til forsiden" onClick={() => settApen(false)}>
+          <Logo variant="hel" dekorativ className={styles.toppLogoBilde} />
         </Link>
 
         <nav aria-label="Hovedmeny" className={styles.nav}>
@@ -64,9 +67,9 @@ export function Header() {
             <li>
               <Link
                 href="/leieliste"
-                className={styles.navlenke}
+                className={`${styles.navlenke} ${styles.listelenke}`}
                 aria-current={sti === '/leieliste' ? 'page' : undefined}
-                aria-label={`Leieliste, ${antall} ${antall === 1 ? 'enhet' : 'enheter'}`}
+                aria-label={listeNavn}
               >
                 <span aria-hidden="true">Leieliste</span>
                 <span className={styles.teller} aria-hidden="true" data-tom={antall === 0 || undefined}>
@@ -78,12 +81,7 @@ export function Header() {
         </nav>
 
         <div className={styles.mobil}>
-          <Link
-            href="/leieliste"
-            className={styles.mobilListe}
-            aria-label={`Leieliste, ${antall} ${antall === 1 ? 'enhet' : 'enheter'}`}
-            onClick={() => settApen(false)}
-          >
+          <Link href="/leieliste" className={styles.mobilListe} aria-label={listeNavn} onClick={() => settApen(false)}>
             <span className={styles.teller} aria-hidden="true" data-tom={antall === 0 || undefined}>
               {antall}
             </span>
@@ -95,7 +93,7 @@ export function Header() {
             aria-controls="mobilmeny"
             onClick={vekslMeny}
           >
-            <span className={styles.menystreker} data-apen={apen} aria-hidden="true" />
+            <span className={styles.menystreker} data-apen={apen || undefined} aria-hidden="true" />
             <span className="skjult">{apen ? 'Lukk menyen' : 'Meny'}</span>
           </button>
         </div>
