@@ -7,6 +7,7 @@ import { Header } from '@/components/Header'
 import { firma } from '@/data/firma'
 import { erDemo, nettstedBase } from '@/lib/miljo'
 import './globals.css'
+import { Feilmelder } from '@/components/feilmelder'
 
 // Schibsted Grotesk er en norsk grotesk som tåler å stå stort og tungt i
 // overskrifter og er rolig i brødtekst. next/font laster den ned ved
@@ -42,6 +43,9 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="nb" className={grotesk.variable}>
+      <head>
+        <Feilmelder />
+      </head>
       <body>
         <a href="#innhold" className="hopp-til-innhold">
           Hopp til innholdet
